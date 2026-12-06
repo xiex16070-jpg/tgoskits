@@ -146,7 +146,10 @@ fn test_round_robin_timeslice_rotation() {
 
     let a = ticks_a.load(Ordering::Acquire);
     let b = ticks_b.load(Ordering::Acquire);
-    assert!(a > 0 && b > 0, "both RR tasks must make progress: a={a}, b={b}");
+    assert!(
+        a > 0 && b > 0,
+        "both RR tasks must make progress: a={a}, b={b}"
+    );
     println!("  PASS: RR rotation counts a={a}, b={b}");
 }
 
@@ -396,7 +399,12 @@ fn test_event_group() {
         .policy(fifo(25))
         .affinity(cpu0_mask())
         .spawn(move || {
-            if let Ok(bits) = eg_l.wait_bits(0b11, EventWaitMode::All, true, Some(Duration::from_millis(25))) {
+            if let Ok(bits) = eg_l.wait_bits(
+                0b11,
+                EventWaitMode::All,
+                true,
+                Some(Duration::from_millis(25)),
+            ) {
                 lg.store(bits, Ordering::Release);
             }
         })
@@ -411,7 +419,12 @@ fn test_event_group() {
         .affinity(cpu0_mask())
         .spawn(move || {
             let bits = eg_h
-                .wait_bits(0b11, EventWaitMode::All, true, Some(Duration::from_millis(50)))
+                .wait_bits(
+                    0b11,
+                    EventWaitMode::All,
+                    true,
+                    Some(Duration::from_millis(50)),
+                )
                 .unwrap();
             hg.store(bits, Ordering::Release);
         })
@@ -444,7 +457,9 @@ fn test_task_notification() {
         .policy(fifo(70))
         .affinity(cpu0_mask())
         .spawn(move || {
-            let v = n_rx.wait(0, 0xFF, Some(Duration::from_millis(100))).unwrap();
+            let v = n_rx
+                .wait(0, 0xFF, Some(Duration::from_millis(100)))
+                .unwrap();
             rx_val.store(v, Ordering::Release);
             let c1 = n_rx.take(false, Some(Duration::from_millis(100))).unwrap();
             let c2 = n_rx.take(true, Some(Duration::from_millis(100))).unwrap();
@@ -523,11 +538,15 @@ fn test_software_timer_and_jitter() {
     );
 
     let samples = sample_count.load(Ordering::Acquire);
-    assert!(samples >= 5, "expected at least 5 periodic ticks, got {samples}");
+    assert!(
+        samples >= 5,
+        "expected at least 5 periodic ticks, got {samples}"
+    );
     let avg_jitter = total_jitter_us.load(Ordering::Relaxed) / samples;
     let max_jitter = max_jitter_us.load(Ordering::Relaxed);
     println!(
-        "  PASS: OneShot=1, AutoReload samples={samples} avg_jitter_us={avg_jitter} max_jitter_us={max_jitter}"
+        "  PASS: OneShot=1, AutoReload samples={samples} avg_jitter_us={avg_jitter} \
+         max_jitter_us={max_jitter}"
     );
 }
 
@@ -541,7 +560,10 @@ struct FreeRtosCtx {
 unsafe extern "C" fn freertos_producer_task(arg: *mut c_void) {
     // SAFETY: pointer points to `FreeRtosCtx` alive until `v_task_join_and_delete`.
     let ctx = unsafe { &*arg.cast::<FreeRtosCtx>() };
-    assert_eq!(unsafe { freertos::ux_task_priority_get(ptr::null_mut()) }, 55);
+    assert_eq!(
+        unsafe { freertos::ux_task_priority_get(ptr::null_mut()) },
+        55
+    );
     for val in 1u32..=5 {
         assert_eq!(
             unsafe { freertos::x_semaphore_take(ctx.mutex, freertos::PORT_MAX_DELAY) },

@@ -119,7 +119,9 @@ fn loom_event_group_clear_on_exit_honors_higher_priority_waiter() {
         }
 
         let bits = Arc::new(Mutex::new(0u32));
-        let waiters = Arc::new(Mutex::new(alloc::vec::Vec::<(WaiterSpec, Arc<AtomicU32>)>::new()));
+        let waiters = Arc::new(Mutex::new(
+            alloc::vec::Vec::<(WaiterSpec, Arc<AtomicU32>)>::new(),
+        ));
         let high_obs = Arc::new(AtomicU32::new(0));
         let low_obs = Arc::new(AtomicU32::new(0));
 

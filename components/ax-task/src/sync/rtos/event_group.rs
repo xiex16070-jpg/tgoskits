@@ -108,7 +108,8 @@ impl EventGroup {
 
         let mut published_bits;
         loop {
-            let mut batch: [Option<Arc<EventWaiter>>; ISR_WAKE_BATCH] = [const { None }; ISR_WAKE_BATCH];
+            let mut batch: [Option<Arc<EventWaiter>>; ISR_WAKE_BATCH] =
+                [const { None }; ISR_WAKE_BATCH];
             let mut count = 0;
             {
                 let mut state = self.state.lock_irqsave();
@@ -227,8 +228,7 @@ impl EventGroup {
         }
 
         loop {
-            let expired =
-                deadline.is_some_and(|dl| task_runtime::monotonic_now().reached(dl));
+            let expired = deadline.is_some_and(|dl| task_runtime::monotonic_now().reached(dl));
             {
                 let mut state = self.state.lock_irqsave();
                 if registration.waiter.satisfied.load(Ordering::Acquire) {

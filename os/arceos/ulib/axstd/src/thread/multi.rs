@@ -5,9 +5,7 @@ extern crate alloc;
 use alloc::{string::String, sync::Arc};
 use core::{cell::UnsafeCell, num::NonZeroU64};
 
-use ax_api::task::{
-    self as api, AxCpuMask, AxSchedulePolicy, AxTaskHandle,
-};
+use ax_api::task::{self as api, AxCpuMask, AxSchedulePolicy, AxTaskHandle};
 pub use ax_api::task::{
     AxCpuMask as CpuMask, AxDeadlineFlags as DeadlineFlags, AxDeadlinePolicy as DeadlinePolicy,
     AxFairMode as FairMode, AxNice as Nice, AxRtPriority as RtPriority,

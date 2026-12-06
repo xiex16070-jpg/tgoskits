@@ -119,7 +119,9 @@ fn task_notification_actions_wait_and_take_semantics() {
     assert!(!notif.is_pending());
     assert_eq!(notif.peek_value(), 0x14);
 
-    notif.notify(NotifyAction::SetValueWithOverwrite(0)).unwrap();
+    notif
+        .notify(NotifyAction::SetValueWithOverwrite(0))
+        .unwrap();
     let _ = notif.wait(0, 0, Some(Duration::ZERO)).unwrap();
 
     notif.notify(NotifyAction::Increment).unwrap();
@@ -143,8 +145,8 @@ fn software_timer_and_arceos_api_schedule_policies_validate_parameters() {
     assert_eq!(timer.period(), Duration::from_millis(5));
     assert_eq!(timer.expiry_count(), 0);
 
-    let dl = AxDeadlinePolicy::new(1_000_000, 5_000_000, 10_000_000, AxDeadlineFlags::NONE)
-        .unwrap();
+    let dl =
+        AxDeadlinePolicy::new(1_000_000, 5_000_000, 10_000_000, AxDeadlineFlags::NONE).unwrap();
     let p_dl = AxSchedulePolicy::deadline(dl);
     let p_rt = AxSchedulePolicy::fifo(AxRtPriority::new(80).unwrap());
     let p_rr =

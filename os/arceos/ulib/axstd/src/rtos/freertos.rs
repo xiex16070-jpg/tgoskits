@@ -365,7 +365,10 @@ pub unsafe extern "C" fn x_queue_receive(
 ///
 /// # Safety
 /// `queue` must be null or a valid [`QueueHandle`].
-#[cfg_attr(feature = "freertos-c-abi", unsafe(export_name = "uxQueueMessagesWaiting"))]
+#[cfg_attr(
+    feature = "freertos-c-abi",
+    unsafe(export_name = "uxQueueMessagesWaiting")
+)]
 pub unsafe extern "C" fn ux_queue_messages_waiting(queue: QueueHandle) -> UBaseType {
     if queue.is_null() {
         return 0;
@@ -375,14 +378,20 @@ pub unsafe extern "C" fn ux_queue_messages_waiting(queue: QueueHandle) -> UBaseT
 }
 
 /// Creates a priority-ordered binary semaphore (`xSemaphoreCreateBinary`).
-#[cfg_attr(feature = "freertos-c-abi", unsafe(export_name = "xSemaphoreCreateBinary"))]
+#[cfg_attr(
+    feature = "freertos-c-abi",
+    unsafe(export_name = "xSemaphoreCreateBinary")
+)]
 pub extern "C" fn x_semaphore_create_binary() -> SemaphoreHandle {
     let sem = Box::new(RawSemaphore::Counting(Semaphore::new_priority(0)));
     Box::into_raw(sem).cast::<c_void>()
 }
 
 /// Creates a priority-ordered counting semaphore (`xSemaphoreCreateCounting`).
-#[cfg_attr(feature = "freertos-c-abi", unsafe(export_name = "xSemaphoreCreateCounting"))]
+#[cfg_attr(
+    feature = "freertos-c-abi",
+    unsafe(export_name = "xSemaphoreCreateCounting")
+)]
 pub extern "C" fn x_semaphore_create_counting(
     max_count: UBaseType,
     initial_count: UBaseType,
@@ -397,7 +406,10 @@ pub extern "C" fn x_semaphore_create_counting(
 }
 
 /// Creates a priority-inheriting mutex (`xSemaphoreCreateMutex`).
-#[cfg_attr(feature = "freertos-c-abi", unsafe(export_name = "xSemaphoreCreateMutex"))]
+#[cfg_attr(
+    feature = "freertos-c-abi",
+    unsafe(export_name = "xSemaphoreCreateMutex")
+)]
 pub extern "C" fn x_semaphore_create_mutex() -> SemaphoreHandle {
     let sem = Box::new(RawSemaphore::Mutex(PiMutex::new(())));
     Box::into_raw(sem).cast::<c_void>()
@@ -434,8 +446,8 @@ pub unsafe extern "C" fn x_semaphore_take(
                 }
             }
             Some(dur) => {
-                let dl = ax_runtime::task::runtime::task_runtime::monotonic_now()
-                    .deadline_after(dur);
+                let dl =
+                    ax_runtime::task::runtime::task_runtime::monotonic_now().deadline_after(dur);
                 if s.down_until(dl).is_ok() {
                     PD_TRUE
                 } else {
@@ -496,7 +508,10 @@ pub unsafe extern "C" fn x_semaphore_give(semaphore: SemaphoreHandle) -> BaseTyp
 /// # Safety
 /// `semaphore` must be a valid non-mutex handle and `higher_priority_task_woken`
 /// must be null or writable.
-#[cfg_attr(feature = "freertos-c-abi", unsafe(export_name = "xSemaphoreGiveFromISR"))]
+#[cfg_attr(
+    feature = "freertos-c-abi",
+    unsafe(export_name = "xSemaphoreGiveFromISR")
+)]
 pub unsafe extern "C" fn x_semaphore_give_from_isr(
     semaphore: SemaphoreHandle,
     higher_priority_task_woken: *mut BaseType,
@@ -573,7 +588,10 @@ pub unsafe extern "C" fn x_event_group_set_bits(
 ///
 /// # Safety
 /// `event_group` must be valid and `higher_priority_task_woken` null or writable.
-#[cfg_attr(feature = "freertos-c-abi", unsafe(export_name = "xEventGroupSetBitsFromISR"))]
+#[cfg_attr(
+    feature = "freertos-c-abi",
+    unsafe(export_name = "xEventGroupSetBitsFromISR")
+)]
 pub unsafe extern "C" fn x_event_group_set_bits_from_isr(
     event_group: EventGroupHandle,
     bits_to_set: EventBits,
@@ -596,7 +614,10 @@ pub unsafe extern "C" fn x_event_group_set_bits_from_isr(
 ///
 /// # Safety
 /// `event_group` must be a valid [`EventGroupHandle`].
-#[cfg_attr(feature = "freertos-c-abi", unsafe(export_name = "xEventGroupClearBits"))]
+#[cfg_attr(
+    feature = "freertos-c-abi",
+    unsafe(export_name = "xEventGroupClearBits")
+)]
 pub unsafe extern "C" fn x_event_group_clear_bits(
     event_group: EventGroupHandle,
     bits_to_clear: EventBits,
@@ -625,7 +646,10 @@ pub unsafe extern "C" fn x_event_group_get_bits(event_group: EventGroupHandle) -
 ///
 /// # Safety
 /// `event_group` must be a valid [`EventGroupHandle`].
-#[cfg_attr(feature = "freertos-c-abi", unsafe(export_name = "xEventGroupWaitBits"))]
+#[cfg_attr(
+    feature = "freertos-c-abi",
+    unsafe(export_name = "xEventGroupWaitBits")
+)]
 pub unsafe extern "C" fn x_event_group_wait_bits(
     event_group: EventGroupHandle,
     bits_to_wait_for: EventBits,
@@ -670,9 +694,8 @@ pub unsafe extern "C" fn x_timer_create(
     if timer_period_in_ticks == 0 {
         return ptr::null_mut();
     }
-    let period = Duration::from_millis(
-        u64::from(timer_period_in_ticks) * u64::from(PORT_TICK_PERIOD_MS),
-    );
+    let period =
+        Duration::from_millis(u64::from(timer_period_in_ticks) * u64::from(PORT_TICK_PERIOD_MS));
     let mode = if auto_reload != PD_FALSE {
         TimerMode::AutoReload
     } else {
